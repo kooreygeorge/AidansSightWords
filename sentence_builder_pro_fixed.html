@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Sentence Builder PRO FIXED</title>
+<style>
+body {
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.wrapper {
+  padding:10px;
+}
+
+.container {
+  background:white;
+  border-radius:25px;
+  padding:12px;
+}
+
+h2 {
+  text-align:center;
+}
+
+/* SETS */
+.sets {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.sets label {
+  background:#eef2ff;
+  padding:8px 12px;
+  border-radius:12px;
+  cursor:pointer;
+  user-select:none;
+}
+
+/* WORD AREAS */
+.words,.sentence {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  min-height:90px;
+  padding:10px;
+  border-radius:20px;
+  margin-top:10px;
+}
+
+.words { background:#f4f7ff; }
+.sentence { background:#fff6ea; border:2px dashed #ccc; }
+
+/* WORD STYLE */
+.word {
+  padding:12px 18px;
+  background:white;
+  border-radius:15px;
+  border:1px solid #ddd;
+  cursor:grab;
+  transition:0.2s;
+}
+.word:hover {
+  transform:translateY(-2px);
+}
+
+/* BUTTONS */
+button {
+  margin-top:10px;
+  padding:10px 16px;
+  border:none;
+  border-radius:12px;
+  background:#667eea;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* OVERLAY FIX */
+.overlay {
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  display:flex;justify-content:center;align-items:center;
+  font-size:120px;color:white;
+  opacity:0;
+  pointer-events:none; /* KEY FIX */
+  transition:0.3s;
+}
+
+.overlay.show {
+  opacity:1;
+  pointer-events:auto;
+}
+
+.good { background:rgba(0,200,0,0.85); }
+.bad { background:rgba(200,0,0,0.85); }
+
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+<div class="container">
+
+<h2>🧠 Sentence Builder PRO</h2>
+
+<div class="sets" id="sets"></div>
+
+<div class="words" id="words"></div>
+<div class="sentence" id="sentence"></div>
+
+<button onclick="check()">Check</button>
+<button onclick="clearSentence()">Clear</button>
+
+</div>
+</div>
+
+<div id="overlay" class="overlay"></div>
+
+<script>
+
+const sets = {
+1:["I","am","a","at"],
+2:["can","see","an","the"],
+3:["you","and","mum","had"],
+4:["big","it","in","is"],
+5:["come","my","look","me"],
+6:["one","to","up","down"],
+7:["said","two","three","we"],
+8:["you","for","where","not"],
+9:["Aidan","red","little","help"],
+10:["find","run","blue","yellow"]
+};
+
+const verbs=["am","is","run","see","look","had","come","find","said"];
+const subjects=["i","you","aidan","mum","we","it"];
+
+let dragged=null;
+
+const setsDiv=document.getElementById("sets");
+const wordsDiv=document.getElementById("words");
+const sentenceDiv=document.getElementById("sentence");
+
+/* create set checkboxes */
+Object.keys(sets).forEach(k=>{
+  let label=document.createElement("label");
+  label.innerHTML=`<input type="checkbox" value="${k}" onchange="loadWords()"> Set ${k}`;
+  setsDiv.appendChild(label);
+});
+
+function loadWords(){
+  wordsDiv.innerHTML="";
+  let selected=[...document.querySelectorAll("input:checked")];
+
+  let combined=[];
+  selected.forEach(s=>{
+    combined=combined.concat(sets[s.value]);
+  });
+
+  combined.forEach(w=>{
+    let d=document.createElement("div");
+    d.className="word";
+    d.innerText=w;
+    d.draggable=true;
+    d.ondragstart=()=>dragged=d;
+    wordsDiv.appendChild(d);
+  });
+}
+
+sentenceDiv.ondragover=e=>e.preventDefault();
+sentenceDiv.ondrop=()=>{
+  if(dragged){
+    let c=dragged.cloneNode(true);
+    c.onclick=()=>c.remove();
+    sentenceDiv.appendChild(c);
+  }
+};
+
+function check(){
+  let words=[...sentenceDiv.children].map(x=>x.innerText.toLowerCase());
+
+  if(words.length<2){
+    return show("✖",false);
+  }
+
+  let hasVerb=words.some(w=>verbs.includes(w));
+  let hasSubject=words.some(w=>subjects.includes(w));
+
+  if(hasVerb && hasSubject){
+    show("✔",true);
+  } else {
+    show("✖",false);
+  }
+}
+
+function show(sym,good){
+  let o=document.getElementById("overlay");
+  o.innerText=sym;
+  o.className="overlay show "+(good?"good":"bad");
+  setTimeout(()=>{o.className="overlay";},3000);
+}
+
+function clearSentence(){
+  sentenceDiv.innerHTML="";
+}
+
+</script>
+
+</body>
+</html>
